@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+*.log
+node_modules/
+vendor/
+.DS_Store
+*.sqlite
+*.sqlite3
+.idea/

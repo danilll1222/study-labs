@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Дубль · Техника для съёмок</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#catalog">ДУБЛЬ.</a>
+    <nav><a href="#catalog">Каталог</a> <a href="#cart" id="basket">Корзина</a></nav>
+  </header>
+  <aside>
+    <form id="auth">
+      <label>Почта <input required type="email" name="email" autocomplete="username"></label>
+      <label>Пароль <input required type="password" name="password" minlength="8" autocomplete="current-password"></label>
+      <button value="login">Войти</button>
+      <button class="light" value="registration">Создать аккаунт</button>
+    </form>
+    <div id="account" hidden><span id="email"></span> <button id="logout">Выйти</button></div>
+  </aside>
+  <p role="status" id="message"></p>
+  <main id="view"></main>
+  <footer>Учебная витрина · Оплата и доставка отключены</footer>
+</body>
+</html>

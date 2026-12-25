@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ПМ.05. Учебная практика и план созвона</title>
+<link rel="stylesheet" href="../guide.css">
+<style>
+.p05 nav{display:flex;flex-wrap:wrap;gap:12px 20px}
+.p05 li{margin:.45em 0}
+.p05 .diagram{overflow-x:auto;margin:16px 0}
+.p05 svg{display:block;width:100%;min-width:520px;max-width:740px;background:#f4f8f6;border-radius:12px}
+.p05 svg text{font:15px system-ui,sans-serif;fill:#123a38;text-anchor:middle}
+.p05 svg .title{font-weight:700}
+.p05 svg .key{font-size:13px}
+.p05 label{display:block;font-weight:650;margin-top:12px}
+.p05 textarea{display:block;box-sizing:border-box;width:100%;font:inherit;margin-top:5px;border:1px solid #889e9a;background:white;color:#183739;border-radius:8px;padding:10px;resize:vertical}
+.p05 textarea::placeholder{color:#5d6b69}
+.p05 button{font:inherit;font-weight:700;background:#14574c;color:#fff;padding:11px 16px;border:0;border-radius:8px;margin:12px 0;cursor:pointer}
+.p05 small{display:block;line-height:1.55}
+.p05 details{margin:12px 0}
+@media print{.p05 button,.p05 nav{display:none}.p05 svg{min-width:0}}
+</style>
+</head>
+<body>
+<main class="p05">
+<nav><a href="../index.html">← К началу</a><a href="#call">Созвон</a><a href="#case">Пример</a><a href="#draft">Черновик</a><a href="#docs">Отчёт</a></nav>
+<p class="tag">ПМ.05 / Учебная практика</p>
+<h1>Как разобрать задачу в команде</h1>
+<p>В ТЗ десять вариантов для команд из <strong>2–3 человек</strong>. Какой вариант достался вашей команде и что именно сдавать, проверь в индивидуальном задании. Здесь для тренировки взят один процесс из темы «Агентство недвижимости».</p>
+<p class="note"><strong>Сначала уточни у руководителя.</strong> На какой базе проходить практику, какие даты согласованы для закрытия долга, кто в команде и как получить вариант? Если ты один, попроси назначить команду или разрешить индивидуальную работу. Уточни, ждут ли от вас схему, код, демонстрацию или другой результат.</p>
+<section id="call">
+<h2>План созвона на 15 минут</h2>
+<ol>
+<li><strong>0–3 мин.</strong> Покажите друг другу ТЗ и индивидуальное задание. Согласуйте тему и перечень результатов. Отдельно запишите, что ещё нужно выяснить.</li>
+<li><strong>3–7 мин.</strong> Выберите одно действие пользователя. Кто его начинает, что вводит, какой результат должен увидеть? Придумайте один случай отказа.</li>
+<li><strong>7–12 мин.</strong> Первый участник описывает действия и ограничения. Второй рисует связи данных и отмечает ключи. Третий готовит проверки. Если вас двое, проверьте работу друг друга.</li>
+<li><strong>12–15 мин.</strong> Запишите в черновике, кто и к какому сроку покажет свой файл. Договоритесь, где хранить общую версию и кто проверит её по заданию.</li>
+</ol>
+</section>
+<section id="case">
+<h2>Пример. Клиент хочет осмотреть объект</h2>
+<p>По ТЗ у собственника может быть несколько объектов. Клиент может осмотреть объект перед покупкой или арендой. Отдельно агентство проводит инспекцию для оценки цены. Это разные действия.</p>
+<div class="diagram">
+<svg viewBox="0 0 680 238" role="img" aria-labelledby="diagram-title diagram-desc">
+<title id="diagram-title">Схема данных для осмотра объекта</title>
+<desc id="diagram-desc">У собственника может быть несколько объектов. Один объект может участвовать во многих осмотрах. Клиент может прийти на несколько осмотров. Каждая запись осмотра содержит ссылки на конкретный объект и клиента.</desc>
+<g fill="none" stroke="#286c62" stroke-width="2">
+<path d="M206 56 H250 M340 93 V142 M474 180 H430"></path>
+</g>
+<g fill="#fff" stroke="#8ab5ab" stroke-width="1.5">
+<rect x="14" y="20" width="192" height="73" rx="8"></rect>
+<rect x="250" y="20" width="180" height="73" rx="8"></rect>
+<rect x="250" y="142" width="180" height="80" rx="8" fill="#d6ede5"></rect>
+<rect x="474" y="142" width="192" height="80" rx="8"></rect>
+</g>
+<text x="110" y="50" class="title">Собственник</text>
+<text x="110" y="73" class="key">id, тип лица</text>
+<text x="340" y="50" class="title">Объект</text>
+<text x="340" y="73" class="key">id, owner_id, адрес</text>
+<text x="340" y="164" class="title">Осмотр</text>
+<text x="340" y="185" class="key">id, object_id, client_id</text>
+<text x="340" y="204" class="key">дата и время</text>
+<text x="570" y="176" class="title">Клиент</text>
+<text x="570" y="199" class="key">id, контакт</text>
+<text x="228" y="46">1 : N</text>
+<text x="367" y="123">1 : N</text>
+<text x="452" y="169">N : 1</text>
+</svg>
+</div>
+<p><strong>Как читать схему.</strong> Связь 1 к N означает «один ко многим». У каждого осмотра свой номер <code>id</code>. Поля <code>object_id</code> и <code>client_id</code> хранят номера объекта и клиента. Для примера предполагаем одного собственника у объекта. Возможность долевой собственности нужно уточнить.</p>
+<p><strong>Проверка.</strong> Запланируй два осмотра одного объекта для разных клиентов. В истории должны остаться две записи, а карточка объекта по-прежнему одна. Затем попробуй выбрать несуществующий объект. Предлагаемое правило — отклонить запись и объяснить причину.</p>
+<details>
+<summary>Задание для самостоятельной проверки</summary>
+<p>Клиент повторно смотрит тот же объект в другой день. Почему пары полей «клиент и объект» недостаточно для уникального номера осмотра? Как отдельно хранить сведения об инспекции и рыночной оценке?</p>
+<p>Обсудите и остальные процессы из ТЗ, если вам назначена именно эта тема. В схеме выше не раскрыты договоры, покупка, продажа, аренда, отчисления и статистическая отчётность.</p>
+</details>
+</section>
+<section id="draft">
+<h2>Черновик команды</h2>
+<p>Заполни во время разговора. Поля остаются на этой странице до её закрытия. Скачай записи, чтобы продолжить позже.</p>
+<label for="topic">Вариант, база и согласованные даты</label>
+<textarea id="topic" rows="2" placeholder="Что подтверждено и где это записано?"></textarea>
+<label for="goal">Что нужно показать руководителю</label>
+<textarea id="goal" rows="2" placeholder="Пункт индивидуального задания, результат и формат файла"></textarea>
+<label for="action">Один сценарий</label>
+<textarea id="action" rows="3" placeholder="Кто начинает? Какие данные вводит? Что должно произойти?"></textarea>
+<label for="entities">Данные и связи</label>
+<textarea id="entities" rows="3" placeholder="Сущность, её ключ, связь с другой сущностью. Что может повторяться?"></textarea>
+<label for="test">Две проверки</label>
+<textarea id="test" rows="3" placeholder="Успех и отказ. Для каждого укажи вход и ожидаемый результат. Факт добавь после проверки."></textarea>
+<label for="team">Задачи участников</label>
+<textarea id="team" rows="3" placeholder="Участник, задача, файл, срок, кто проверит"></textarea>
+<label for="questions">Что осталось уточнить</label>
+<textarea id="questions" rows="2" placeholder="Вопрос, кому задать, когда проверить ответ"></textarea>
+<button type="button" id="download">Скачать черновик в TXT</button>
+<small id="status" role="status">Черновик для обсуждения. В официальный дневник каждый вносит свой фактический вклад.</small>
+</section>
+<section id="docs">
+<h2>Личный отчёт на базе колледжа</h2>
+<p>Открой действующие бланки в разделе своей практики. По памятке ИСП 2025 года документы идут в таком порядке.</p>
+<ol>
+<li><strong>Титульный лист.</strong> Проверь ФИО, группу, название учебной практики и модуль.</li>
+<li><strong>Рецензия.</strong> Вложи бланк. Его заполняет руководитель от колледжа.</li>
+<li><strong>Индивидуальное задание и инструктаж.</strong> Отметку подписывают в первый день после проведения инструктажа.</li>
+<li><strong>Лист ежедневной работы.</strong> По одному листу А4 на каждый день по графику, кроме воскресений. Своими словами опиши личную задачу, действия, проверку и результат. Добавь замечания руководителя, если они были. Оценку и подпись ставит руководитель.</li>
+<li><strong>Аттестационный лист.</strong> Оценку компетенций оставь руководителю.</li>
+</ol>
+<p>В методичке также указаны творческая часть и приложения. Уточни, где разместить схему, снимки и личное описание работы, как приложить общий проект и нужен ли единый PDF. Подготовься объяснить свой вклад на собеседовании.</p>
+<p class="note">Для учебного дневника методичка не требует печати. Если проходишь практику в профильной организации, отдельно сверь заявление, направление, договор и подписи. Характеристика указана для производственной практики.</p>
+<details><summary>По каким документам сверять</summary>
+<ul><li>«ТЗ на УП ПМ.05» — темы и размер команды.</li><li>«Последовательность документов прохождение, освобождение 2025 ИСП» — первый раздел о практике на базе колледжа.</li><li>«Методические рекомендации по практике ПКС ИСП ОИСР» — разделы 3.1 и 9, приложения 1 и 2. Даты и организацию из примера дневника не переноси.</li></ul></details>
+</section>
+</main>
+<script>
+document.getElementById('download').addEventListener('click', () => {
+  const fields = Array.from(document.querySelectorAll('#draft textarea'));
+  const status = document.getElementById('status');
+  if (!fields.some(field => field.value.trim())) {
+    status.textContent = 'Сначала запиши хотя бы один пункт созвона.';
+    fields[0].focus();
+    return;
+  }
+  const lines = fields.map(field => document.querySelector('label[for="' + field.id + '"]').textContent + '\n' + field.value.trim()).join('\n\n');
+  const url = URL.createObjectURL(new Blob(['\ufeffПМ.05. Черновик команды\n\n', lines], {type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'PM05-team.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  status.textContent = 'Проверь загрузки браузера. Файл называется PM05-team.txt.';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Графический дизайн. Две практические работы</title>
+<link rel="stylesheet" href="../../guide.css">
+<style>
+figure{margin:18px 0}
+figcaption{font-size:.92em;color:#465c73;margin-top:8px}
+.board,.page{background:#fff;border:1px solid #abbdd3;border-radius:10px;padding:14px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.frame{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;font-size:15px}
+.mock{display:flex;align-items:center;justify-content:center;gap:8px;height:110px;width:100%;border:1px dashed #adc0d6;background:#f8fafc}
+.mock.stack{flex-direction:column}
+.slot,.word,.pic,.phone{border:1px dashed #6d849e;color:#41566d;background:#edf2f7;display:grid;place-items:center;font-size:13px;font-weight:500;min-height:36px;padding:4px 8px}
+.slot{width:53px;height:53px}
+.word{width:110px}
+.page{font-size:15px}
+.strip,.tile{display:flex;gap:8px 18px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.strip{padding:4px 6px 12px;color:#425870}
+.tile{border-top:1px solid #d5deea;padding:13px 6px}
+.tile b{display:block}
+.tile>div{flex:1 1 270px}
+.tile .pic,.tile .phone{flex:0 1 250px;min-height:42px}
+.check{display:flex;align-items:flex-start;gap:9px;margin:9px 0;cursor:pointer}
+.check input{flex:0 0 auto;accent-color:#1749cf;width:18px;height:18px;margin:4px 0 0}
+.check input:checked+span{color:#2b604d}
+@media(max-width:710px){.board{grid-template-columns:1fr}.tile .pic,.tile .phone{flex-basis:100%}.mock{height:104px}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="К разделам"><a href="../../index.html">← К проектам</a><a href="#logo">Логотип</a><a href="#landing">Лендинг</a><a href="Selfcheck.txt">Дополнительная проверка</a></nav>
+<p class="tag">Графический дизайн и мультимедиа</p>
+<h1>Два макета для разных заказчиков</h1>
+<p>Для шоколадной фабрики нужен логотип. Для турагентства нужен макет страницы, где посетитель оставляет телефон. В заданиях нет балльной шкалы. Ниже можно сверить работу с каждым требованием. Отметки сохраняются только до перезагрузки.</p>
+<section id="logo">
+<h2>1. Логотип шоколадной фабрики</h2>
+<p>Adobe Illustrator</p>
+<p>Фабрика выпускает экологически чистый шоколад и другие кондитерские изделия. Аудитория взрослая, ценит натуральные ингредиенты, ручную работу и качество.</p>
+<figure>
+<div class="board">
+<div class="frame"><strong>Основная версия</strong><div class="mock"><span class="slot">Знак</span><span class="word">Название</span></div></div>
+<div class="frame"><strong>Вторая компоновка</strong><div class="mock stack"><span class="slot">Знак</span><span class="word">Название</span></div></div>
+<div class="frame"><strong>Отдельный знак</strong><div class="mock"><span class="slot">Знак</span></div></div>
+</div>
+<figcaption>Пример размещения трёх версий. Расположение элементов выбираешь сам. Попробуй вписать знак в квадрат, а основную версию в узкую полосу.</figcaption>
+</figure>
+<label class="check"><input type="checkbox"><span>Знак оригинальный и узнаваемый. Можно объяснить, что связывает его с шоколадом и экологичным производством.</span></label>
+<label class="check"><input type="checkbox"><span>Крупные простые элементы, выразительный и читаемый шрифт, гармоничные цвета. Образ подходит взрослой аудитории.</span></label>
+<label class="check"><input type="checkbox"><span>Есть три версии. Каждую проверил в уменьшении, в цвете и в чёрно-белом виде.</span></label>
+<label class="check"><input type="checkbox"><span>Открыл экспортированный EPS и проверил векторные контуры. У PNG прозрачный фон и достаточное разрешение.</span></label>
+<p class="note"><strong>Сдача.</strong> Последняя страница ТЗ прямо требует <strong>EPS и PNG в одном ZIP</strong>. Включи все три версии. Файл AI оставь для правок. Переименование PNG в EPS не превращает картинку в вектор.</p>
+</section>
+<section id="landing">
+<h2>2. Лендинг турагентства</h2>
+<p>Adobe Photoshop или Figma</p>
+<p>Молодые путешественники ищут новые впечатления и компанию. Покажи, что можно выбрать, почему агентству стоит доверять и где оставить номер. По заданию достаточно дизайн-макета. Программировать форму не требуется.</p>
+<figure>
+<div class="page">
+<div class="strip"><b>Шапка</b><span>Туры · Отзывы · О нас · Контакты</span><span>Иконки соцсетей</span></div>
+<div class="tile"><div><b>1. Приветствие</b>Заголовок, который вызывает интерес к поездке</div><div class="pic">Крупное фото путешествия</div></div>
+<div class="tile"><div><b>2. Туры и пакеты</b>Краткое описание и особенности каждого предложения</div><div class="pic">Фото направлений</div></div>
+<div class="tile"><div><b>3. Отзывы клиентов</b>Впечатления и рекомендации путешественников</div><div class="pic">Фото из поездок</div></div>
+<div class="tile"><div><b>4. О нас</b>Чем отличается Wanderlust Adventures и какой пример это подтверждает</div><div class="pic">Пример или иллюстрация</div></div>
+<div class="tile"><div><b>5. Подвал и обратная связь</b>Телефон, почта, адрес и повтор меню</div><div class="phone">Поле телефона и кнопка заявки</div></div>
+</div>
+<figcaption>Шапка идёт отдельно от пяти блоков. Рамки обозначают места для твоих материалов. Это схема для сверки состава страницы.</figcaption>
+</figure>
+<label class="check"><input type="checkbox"><span>Просмотрел макет сверху вниз. Шапка и все пять блоков на месте, навигация повторена внизу.</span></label>
+<label class="check"><input type="checkbox"><span>Заголовки крупные. Есть минимум два шрифта, акцентный и текстовый. Текст контрастирует с фоном, фотографии крупные и чёткие.</span></label>
+<label class="check"><input type="checkbox"><span>Человек без подсказки находит поле телефона и понимает, как запросить консультацию или тур. Для примеров отзывов и контактов обозначены демонстрационные данные.</span></label>
+<label class="check"><input type="checkbox"><span>Открыл экспорт и проверил, что страница видна целиком до формы и подвала, шрифты и фото сохранились.</span></label>
+<p class="note"><strong>Сдача.</strong> Экспортируй макет в <strong>PNG или PDF</strong>. Собери отдельный ZIP для работы № 2. Для каждой практической используй её кнопку «Отправка работы».</p>
+</section>
+<nav aria-label="К исходным заданиям"><a href="../../index.html">← К проектам</a></nav>
+</main>
+</body>
+</html>
