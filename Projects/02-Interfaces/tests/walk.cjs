@@ -17,7 +17,7 @@ const withCookie = async (path, opts={}) => {
   const $=s=>w.document.querySelector(s);
   function click(s){ $(s).click() }
   async function check(fn){
-    for(let i=0;i<100 && !fn();i++) await pause(30);
+    for(let i=0;i<300 && !fn();i++) await pause(30);
     if(!fn()) throw Error('Нет ожидаемого элемента: '+fn+' '+$('#message').textContent);
   }
   async function step(title,fn,output,after=3100){
@@ -36,7 +36,7 @@ const withCookie = async (path, opts={}) => {
     w.eval(js);await check(()=>$('.card'));
   },()=> $('h1').textContent+'  ·  товаров: '+w.document.querySelectorAll('.card').length);
   await step('02 / Регистрация  ·  автоматический вход',async()=>{
-    auth('registration');await check(()=>$('#email').textContent===email);
+    auth('registration');await check(()=>$('#email').textContent===email && $('.card a'));
   },()=> 'Покупатель: '+$('#email').textContent);
   await step('03 / Карточка товара  ·  добавление в корзину',async()=>{
     click('.card a');await check(()=>$('.detail'));click('.detail button');
@@ -51,12 +51,12 @@ const withCookie = async (path, opts={}) => {
   },()=> $('#basket').textContent+'  /  '+$('#view p').textContent);
   await step('06 / Возвращение к каталогу и выбор двух товаров',async()=>{
     click('#view a');await check(()=>$('.card'));click('.card button');
-    await check(()=>$('#basket').textContent.endsWith('1'));click('.card:nth-child(2) button');
-    await check(()=>$('#basket').textContent.endsWith('2'));
+    await check(()=>$('#basket').textContent.endsWith('1') && $('.card:nth-child(2) button'));click('.card:nth-child(2) button');
+    await check(()=>$('#basket').textContent.endsWith('2') && $('.card a'));
   },()=> $('#basket').textContent+'  /  '+$('.card a').textContent+' + '+$('.card:nth-child(2) a').textContent);
   await step('07 / Выход и повторный вход  ·  корзина сохраняется',async()=>{
     click('#logout');await check(()=>!$('#auth').hidden);
-    auth('login');await check(()=>$('#basket').textContent.endsWith('2'));
+    auth('login');await check(()=>$('#basket').textContent.endsWith('2') && $('.card a'));
     click('#basket');await check(()=>$('.row'));
   },()=> $('#email').textContent+'  /  '+$('#basket').textContent+'  /  '+$('h2').textContent);
   await step('08 / Оформление и подтверждение заказа',async()=>{
