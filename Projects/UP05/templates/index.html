@@ -1,0 +1,120 @@
+{% macro token_field() %}<input type="hidden" name="csrf" value="{{ token }}">{% endmacro %}
+{% macro entry(action, heading, submit='Сохранить') %}
+{% if editor %}
+<details class="action"><summary>{{ heading }}</summary>
+<form method="post" action="{{ url_for('save',action=action) }}">
+  {{ token_field() }}{{ caller() }}<button>{{ submit }}</button>
+</form></details>
+{% endif %}
+{% endmacro %}
+{% macro select(name, label) %}
+<label>{{ label }}<select name="{{ name }}" required>{% for item in options[name] %}<option>{{ item }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% macro ref(name, label, entries) %}
+<label>{{ label }}<select name="{{ name }}" required><option value="">Выберите</option>
+{% for item in entries %}<option value="{{ item.id }}">№ {{ item.id }}
+{% if name=='contract' %} · {{ item.operation }} объекта № {{ item.property_id }}{% elif name=='property' %} · {{ item.kind }}, {{ item.district }}{% elif name=='owner' %} · {{ item.category }}{% endif %}
+</option>{% endfor %}</select></label>
+{% endmacro %}
+{% macro number(name, label, minimum=1, maximum=1000000000) %}
+<label>{{ label }}<input required type="number" step="1" min="{{ minimum }}" max="{{ maximum }}" name="{{ name }}"></label>
+{% endmacro %}
+{% macro day(name, title) %}<label>{{ title }}<input type="date" name="{{ name }}" required value="{{ today }}"></label>{% endmacro %}
+{% macro table(labels) %}
+<div class="table"><table><thead><tr>{% for label in labels %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+<tbody>{{ caller() }}</tbody></table></div>
+{% endmacro %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ sections[tab] }} · Проём</title>
+  <link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('home') }}"><i></i>проём</a>
+  <span>Журнал агентства</span>
+  {% if editor %}
+  <form method="post" action="{{ url_for('logout') }}">{{ token_field() }}<button>Выйти</button></form>
+  {% elif can_login %}
+  <details><summary>Вход менеджера</summary>
+    <form method="post" action="{{ url_for('login') }}">{{ token_field() }}
+    <label>Пароль<input required type="password" name="password" autocomplete="current-password"></label><button>Войти</button></form>
+  </details>
+  {% else %}<b>Только просмотр</b>{% endif %}
+</header>
+<nav>{% for key, title in sections.items() %}<a {% if key==tab %}aria-current="page"{% endif %} href="{{ url_for('home',tab=key) }}">{{ title }}</a>{% endfor %}</nav>
+<main>
+{% for text in get_flashed_messages() %}<p role="status">{{ text }}</p>{% endfor %}
+<div class="title"><h1>{{ sections[tab] }}</h1><small>Учебная база · {{ 'Менеджер' if editor else 'Просмотр' }}</small></div>
+{% if tab=='objects' %}
+<p>У собственника может быть несколько объектов. Их связывает номер владельца.</p>
+{% call entry('property','Добавить объект') %}
+  {{ ref('owner','Собственник',owners) }}{{ select('kind','Тип') }}{{ select('district','Район') }}{{ number('area','Площадь, м²',1,10000) }}
+{% endcall %}
+{% call table(['№','Объект','Район','Площадь','Собственник','Договор']) %}
+{% for p in properties %}
+<tr><td>{{ p.id }}</td><td>{{ p.kind }}</td><td>{{ p.district }}</td><td>{{ p.area }} м²</td><td>№ {{ p.owner_id }}</td>
+<td>{% for c in active if c.property_id==p.id %}№ {{ c.id }} · {{ c.operation }}{% else %}Нет открытого{% endfor %}</td></tr>
+{% endfor %}{% endcall %}
+<h2>Собственники</h2>
+{% call entry('owner','Добавить собственника') %}{{ select('category','Вид владельца') }}{% endcall %}
+{% call table(['№','Тип лица','Объекты владельца']) %}
+{% for o in owners %}<tr><td>{{ o.id }}</td><td>{{ o.category }}</td><td>{% for p in properties if p.owner_id==o.id %}№ {{ p.id }} · {{ p.kind }}{{ ', ' if not loop.last }}{% else %}Пока нет{% endfor %}</td></tr>{% endfor %}
+{% endcall %}
+{% elif tab=='contracts' %}
+<p>У объекта может быть только один открытый договор. Перед новой операцией закройте его сделкой или отмените.</p>
+{% call entry('contract','Заключить договор') %}
+  {{ ref('property','Свободный объект',free) }}{{ select('operation','Операция') }}{{ day('signed','Начало') }}{{ day('expires','Окончание') }}{{ number('rate','Комиссия, %',1,100) }}
+{% endcall %}
+{% call entry('cancel','Отменить открытый договор','Подтвердить отмену') %}{{ ref('contract','Договор',active) }}{% endcall %}
+{% call table(['№','Объект','Операция','Начало','Окончание','Комиссия','Статус']) %}
+{% for c in contracts %}<tr><td>{{ c.id }}</td><td>№ {{ c.property_id }}</td><td>{{ c.operation }}</td><td>{{ c.signed }}</td><td>{{ c.expires }}</td><td>{{ c.rate }} %</td><td>{{ c.state }}</td></tr>{% endfor %}
+{% endcall %}
+{% elif tab=='visits' %}
+<p>Осмотр с клиентом и платная инспекция состояния ведутся раздельно. Клиенты обозначены номерами.</p>
+{% call entry('client','Добавить клиента','Присвоить номер') %}<p>Новому клиенту присваивается следующий свободный номер.</p>{% endcall %}
+{% call entry('visit','Назначить осмотр') %}
+  {{ ref('contract','Договор',active) }}{{ ref('client','Клиент',clients) }}<label>Время<input required type="datetime-local" name="moment"></label>
+{% endcall %}
+{% call table(['№','Договор','Клиент','Дата и время']) %}
+{% for v in visits %}<tr><td>{{ v.id }}</td><td>№ {{ v.contract_id }}</td><td>№ {{ v.client_id }}</td><td>{{ v.moment|replace('T',' ') }}</td></tr>{% endfor %}
+{% endcall %}
+<h2>Инспекции и оценка</h2>
+{% call entry('inspection','Записать результат инспекции') %}
+  {{ ref('property','Объект',properties) }}{{ day('inspected','Дата') }}{{ select('grade','Состояние') }}{{ number('valuation','Оценка, ₽') }}{{ number('fee','Цена услуги, ₽',0) }}
+{% endcall %}
+{% call table(['№','Объект','Дата','Состояние','Оценка','Цена услуги']) %}
+{% for i in inspections %}<tr><td>{{ i.id }}</td><td>№ {{ i.property_id }}</td><td>{{ i.inspected }}</td><td>{{ i.grade }}</td><td>{{ i.valuation|rub }}</td><td>{{ i.fee|rub }}</td></tr>{% endfor %}
+{% endcall %}
+{% elif tab=='deals' %}
+<p>Комиссия считается по ставке договора и округляется до рубля. При аренде вводится платеж за первый месяц.</p>
+{% call entry('deal','Зарегистрировать сделку','Сохранить и закрыть договор') %}
+  {{ ref('contract','Договор',active) }}{{ ref('client','Клиент',clients) }}{{ day('completed','Дата') }}{{ number('amount','Сумма, ₽') }}
+{% endcall %}
+{% call table(['№','Дата','Договор','Клиент','Сумма','Комиссия']) %}
+{% for d in deals %}<tr><td>{{ d.id }}</td><td>{{ d.completed }}</td><td>№ {{ d.contract_id }}</td><td>№ {{ d.client_id }}</td><td>{{ d.amount|rub }}</td><td>{{ d.commission|rub }}</td></tr>{% endfor %}
+{% endcall %}
+{% elif tab=='reports' %}
+<form method="get" action="{{ url_for('home') }}">
+<input type="hidden" name="tab" value="reports">
+<label>Отчётный месяц<input required type="month" name="period" value="{{ period }}"></label>
+<button>Показать</button><a class="link" href="{{ url_for('report_csv', period=period) }}">Скачать CSV ↓</a>
+</form>
+<div class="totals"><div>Доход агентства<strong>{{ revenue|rub }}</strong></div><div>Перечислено налогов<strong>{{ paid|rub }}</strong></div></div>
+{% call table(['Вид операции','Количество','Сумма сделок','Доход агентства']) %}
+{% for op,total,amount,income in rows %}<tr><td>{{ op }}</td><td>{{ total }}</td><td>{{ amount|rub }}</td><td>{{ income|rub }}</td></tr>{% endfor %}
+{% endcall %}
+<p>Доход складывается из комиссий и стоимости инспекций. В отчёт попадают введённые суммы перечислений. Сервис не рассчитывает налоги и не отправляет отчётность.</p>
+<h2>Налоговые перечисления за все периоды</h2>
+{% call entry('payment','Внести перечисление') %}{{ day('paid','Дата платежа') }}{{ number('amount','Перечислено, ₽') }}{% endcall %}
+{% call table(['№','Дата','Сумма']) %}
+{% for p in payments %}<tr><td>{{ p.id }}</td><td>{{ p.paid }}</td><td>{{ p.amount|rub }}</td></tr>{% endfor %}
+{% endcall %}
+{% endif %}
+</main>
+<footer>Все записи вымышлены. Журнал не предназначен для ввода реальных данных.</footer>
+</body>
+</html>
